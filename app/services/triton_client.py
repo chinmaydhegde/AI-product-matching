@@ -1,3 +1,4 @@
+import numpy as np
 import tritonclient.grpc as grpcclient
 from typing import List
 from app.config import config

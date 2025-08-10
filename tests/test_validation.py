@@ -22,3 +22,7 @@ def test_invalid_image_type():
     )
     with pytest.raises(ValueError):
         ImageUpload.validate_file(file)
+from api.src.schemas import Product
+def test_product_model():
+    p = Product(product_id="1", name="n", category="c", price=1.0, image_path="x.png", text="t")
+    assert p.product_id == "1"

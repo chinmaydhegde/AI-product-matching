@@ -1,8 +1,11 @@
-from typing import List, Optional, Dict
+from typing import Dict, List, Optional
+
 import faiss
 from qdrant_client import QdrantClient
+
 from app.config import config
 from app.utils.exceptions import VectorStoreError
+
 
 class VectorStore:
     def __init__(self, url: str = config.qdrant_url):
@@ -22,11 +25,11 @@ class VectorStore:
         """Search for similar vectors"""
         if self.use_qdrant:
             return await self.client.search(
-                collection_name="products",
-                query_vector=vector,
-                top=top_k
+                collection_name="products", query_vector=vector, top=top_k
             )
         else:
             distances, indices = self.faiss_index.search(vector, top_k)
-            return [{"id": int(idx), "score": float(dist)} 
-                   for dist, idx in zip(distances[0], indices[0])]
+            return [
+                {"id": int(idx), "score": float(dist)}
+                for dist, idx in zip(distances[0], indices[0])
+            ]

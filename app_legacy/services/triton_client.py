@@ -1,8 +1,11 @@
+from typing import List
+
 import numpy as np
 import tritonclient.grpc as grpcclient
-from typing import List
+
 from app.config import config
 from app.utils.exceptions import ModelServiceError
+
 
 class TritonClient:
     def __init__(self, url: str = config.triton_url):

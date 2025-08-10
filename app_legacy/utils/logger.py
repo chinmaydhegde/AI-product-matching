@@ -1,8 +1,11 @@
 import logging
+
 import structlog
-from pymongo import MongoClient
-from app.config import config
 from log4mongo.handlers import MongoHandler
+from pymongo import MongoClient
+
+from app.config import config
+
 
 def configure_logging():
     """Configure structured JSON logging with correlation support"""
@@ -26,13 +29,13 @@ def configure_logging():
     # MongoDB handler
     mongo_handler = MongoHandler(
         host=config.mongo_uri,
-        database_name='sereact',
+        database_name="sereact",
         collection=config.log_collection,
         capped=True,
-        capped_max=10000
+        capped_max=10000,
     )
     mongo_handler.setFormatter(formatter)
-    
+
     # Console handler for local development
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)

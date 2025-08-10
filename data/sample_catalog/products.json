@@ -1,0 +1,18 @@
+[
+  {
+    "product_id": "1",
+    "name": "Red Shoe",
+    "category": "shoes",
+    "price": 49.0,
+    "image_path": "shoe1.png",
+    "text": "red running shoe"
+  },
+  {
+    "product_id": "2",
+    "name": "Blue Shoe",
+    "category": "shoes",
+    "price": 59.0,
+    "image_path": "shoe2.png",
+    "text": "blue running shoe"
+  }
+]

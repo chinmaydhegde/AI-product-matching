@@ -1,7 +1,11 @@
-import json, os, numpy as np
-from ..deps.mongo_store import MongoStore
-from ..deps.faiss_store import FaissStore
-from ..schemas import MatchResponse, MatchItem
+import json
+import os
+
+import numpy as np
+from deps.faiss_store import FaissStore
+from deps.mongo_store import MongoStore
+from schemas import MatchItem, MatchResponse
+
 
 class Matcher:
     def __init__(self, vector_store: FaissStore, mongo: MongoStore, embedder):
@@ -11,8 +15,10 @@ class Matcher:
 
     def index_sample_data(self, root: str = "data/sample_catalog"):
         meta_path = os.path.join(root, "products.json")
-        if not os.path.exists(meta_path): return 0
-        with open(meta_path) as f: items = json.load(f)
+        if not os.path.exists(meta_path):
+            return 0
+        with open(meta_path) as f:
+            items = json.load(f)
         count = 0
         for it in items:
             with open(os.path.join(root, it["image_path"]), "rb") as im:
@@ -25,6 +31,7 @@ class Matcher:
     def match_bytes(self, content: bytes) -> MatchResponse:
         q = self.embedder.embed_image(content)
         hits = self.vs.search(q, k=1)
-        if not hits: return MatchResponse(best=MatchItem(product_id="", score=0.0))
+        if not hits:
+            return MatchResponse(best=MatchItem(product_id="", score=0.0))
         pid, score = hits[0]
         return MatchResponse(best=MatchItem(product_id=pid, score=score))

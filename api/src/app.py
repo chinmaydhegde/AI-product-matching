@@ -1,9 +1,65 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, UploadFile, HTTPException, status
+from fastapi.routing import APIRouter
 from config import Settings
+from schemas import MatchResponse
+from pipeline.embedder import get_embedder
+from deps.mongo_store import MongoStore
+from deps.faiss_store import FaissStore
+from deps.qdrant_store import QdrantStore
+from pipeline.matcher import Matcher
+import logging_conf
 
-app = FastAPI(title="Sereact Product Matching")
+# Initialize app and config
+app = FastAPI(
+    title="Sereact Product Matching",
+    description="API for product matching using vector similarity",
+    version="0.1.0"
+)
 settings = Settings()
+router = APIRouter()
 
-@app.get("/health")
-def health():
+# Dependency initialization
+mongo = MongoStore(settings.MONGO_URI, settings.MONGO_DB)
+embedder = get_embedder(settings)
+vector_store = QdrantStore(settings) if settings.USE_QDRANT else FaissStore()
+matcher = Matcher(vector_store, mongo, embedder)
+
+@router.get("/health", status_code=status.HTTP_200_OK)
+def health_check():
+    """Service health monitoring endpoint"""
     return {"status": "ok"}
+
+@router.post("/index", status_code=status.HTTP_200_OK)
+def build_index():
+    """Trigger sample data indexing"""
+    try:
+        matcher.index_sample_data()
+        return {"message": "Indexing completed successfully"}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Indexing failed: {str(e)}"
+        )
+
+@router.post("/match", response_model=MatchResponse, status_code=status.HTTP_200_OK)
+async def match_product(image: UploadFile):
+    """Match uploaded image against product catalog"""
+    try:
+        # Validate input
+        if not image.content_type.startswith('image/'):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid file type, only images are accepted"
+            )
+            
+        return matcher.match_bytes(await image.read())
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Matching failed: {str(e)}"
+        )
+
+app.include_router(router, prefix="/api/v1")

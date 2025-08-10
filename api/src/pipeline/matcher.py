@@ -14,6 +14,13 @@ class Matcher:
         self.embedder = embedder
 
     def index_sample_data(self, root: str = "data/sample_catalog"):
+        """Index both visual and textual embeddings for sample products"""
+        # Log indexing operation
+        self.mongo.log({
+            "operation": "indexing_start",
+            "samples_source": root,
+            "timestamp": datetime.now().isoformat()
+        })
         meta_path = os.path.join(root, "products.json")
         if not os.path.exists(meta_path):
             return 0

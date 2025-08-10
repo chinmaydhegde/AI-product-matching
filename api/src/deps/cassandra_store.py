@@ -16,8 +16,16 @@ class CassandraStore:
             );
         """)
 
-    def upsert_category(self, category: str, description: str = ""):
-        self.session.execute(
-            "INSERT INTO categories (category, description) VALUES (%s, %s)",
-            (category, description)
-        )
+    def upsert_product(self, product_id: str, metadata: dict):
+        """Store product metadata with vector embedding"""
+        self.session.execute("""
+            INSERT INTO products (product_id, name, category, price, image_path, embedding)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                product_id,
+                metadata.get('name'),
+                metadata.get('category'),
+                metadata.get('price'),
+                metadata.get('image_path'),
+                metadata.get('embedding')
+            ))

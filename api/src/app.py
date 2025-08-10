@@ -19,10 +19,18 @@ settings = Settings()
 router = APIRouter()
 
 # Dependency initialization
-mongo = MongoStore(settings.MONGO_URI, settings.MONGO_DB)
+cassandra = CassandraStore(settings.CASSANDRA_HOST, settings.CASSANDRA_KEYSPACE)
+mongo = MongoStore(settings.MONGO_URI, settings.MONGO_DB)  # For legacy data
 embedder = get_embedder(settings)
 vector_store = QdrantStore(settings) if settings.USE_QDRANT else FaissStore()
-matcher = Matcher(vector_store, mongo, embedder)
+matcher = Matcher(vector_store, cassandra, embedder)
+
+@app.middleware("http")
+async def add_correlation_id(request: Request, call_next):
+    corr_id = request.headers.get("X-Correlation-ID", str(uuid4()))
+    response = await call_next(request)
+    response.headers["X-Correlation-ID"] = corr_id
+    return response
 
 @router.get("/health", status_code=status.HTTP_200_OK)
 def health_check():

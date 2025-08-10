@@ -6,23 +6,45 @@ services:
     ports: ["8080:8080"]
     depends_on: [mongo, qdrant, cassandra]
     restart: unless-stopped
+    networks: [sereact-net]
   gradio:
     build: ./gradio_app
     env_file: .env
     ports: ["7860:7860"]
     depends_on: [api]
     restart: unless-stopped
+    networks: [sereact-net]
   mongo:
     image: mongo:6
     ports: ["27017:27017"]
     restart: unless-stopped
+    networks: [sereact-net]
   qdrant:
     image: qdrant/qdrant:latest
     ports: ["6333:6333"]
     restart: unless-stopped
+    networks: [sereact-net]
   cassandra:
     image: cassandra:4
     ports: ["9042:9042"]
     environment:
       - CASSANDRA_START_RPC=true
     restart: unless-stopped
+    networks: [sereact-net]
+  airflow:
+    image: apache/airflow:2.8.1
+    env_file: .env
+    ports: ["8081:8080"]
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+    depends_on: [api]
+    networks: [sereact-net]
+    command: >
+      bash -c "airflow db init && 
+      airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com &&
+      airflow scheduler &
+      airflow webserver"
+
+networks:
+  sereact-net:
+    driver: bridge

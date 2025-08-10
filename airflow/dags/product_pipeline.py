@@ -1,27 +1,26 @@
+from airflow.decorators import dag, task
 from datetime import datetime
-from airflow import DAG
-from airflow.operators.python import PythonOperator
+import requests
 
-default_args = {
-    'owner': 'sereact',
-    'depends_on_past': False,
-    'start_date': datetime(2024, 1, 1),
-    'retries': 1
-}
+@dag(
+    schedule_interval="@daily",
+    start_date=datetime(2024, 1, 1),
+    catchup=False,
+    default_args={
+        'owner': 'sereact',
+        'depends_on_past': False,
+        'retries': 1
+    }
+)
+def product_pipeline():
+    @task
+    def trigger_indexing():
+        # Call the indexing endpoint on API service
+        api_url = "http://api:8080/api/v1/index"
+        response = requests.post(api_url)
+        response.raise_for_status()
+        return "Indexing triggered successfully"
 
-def run_product_pipeline():
-    """Main pipeline for product data processing"""
-    # Implementation would call embedding and indexing tasks
-    pass
+    trigger_indexing()
 
-with DAG(
-    'product_pipeline',
-    default_args=default_args,
-    schedule_interval='@daily',
-    catchup=False
-) as dag:
-    
-    process_task = PythonOperator(
-        task_id='process_products',
-        python_callable=run_product_pipeline
-    )
+product_pipeline_dag = product_pipeline()

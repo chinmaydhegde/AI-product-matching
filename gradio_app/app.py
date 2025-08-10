@@ -20,7 +20,7 @@ demo = gr.Interface(
     fn=do_match,
     inputs=gr.Image(type="pil"),
     outputs="text",
-    title="Sereact Product Matcher"
+    title="AI Product Matcher"
 )
 
 demo.launch(server_name="0.0.0.0", server_port=7860)

@@ -1,5 +1,7 @@
-from fastapi import FastAPI, UploadFile, HTTPException, status
+from fastapi import FastAPI, UploadFile, HTTPException, status, Request, Header
 from fastapi.routing import APIRouter
+from uuid import uuid4
+from deps.cassandra_store import CassandraStore
 from config import Settings
 from schemas import MatchResponse
 from pipeline.embedder import get_embedder

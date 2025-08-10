@@ -1,17 +1,11 @@
-.PHONY: run compose-up compose-down test lint
+.PHONY: setup lint format test compose-up compose-down seed index e2e
 
-run:
-	python -m app.main
-
-compose-up:
-	docker-compose up --build -d
-
-compose-down:
-	docker-compose down
-
-test:
-	pytest tests/ -v
-
-lint:
-	black .
-	flake8 .
+setup: ; pre-commit install
+lint: ; flake8
+format: ; isort . && black .
+test: ; pytest -q
+compose-up: ; docker compose up -d
+compose-down: ; docker compose down -v
+seed: ; python scripts/seed.py
+index: ; curl -s -X POST http://localhost:8080/index | cat
+e2e: ; python scripts/e2e_demo.py
